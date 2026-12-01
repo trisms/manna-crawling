@@ -1,4 +1,4 @@
-import {AxiosError, type AxiosInstance, type AxiosResponse, CancelToken} from 'axios';
+import {AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, CancelToken} from 'axios';
 import { baseInstance as axiosInstance } from '@/api/axiosInstance/AxiosInstance';
 import {storeCancelToken} from "@/utils/api/CancelTokenUtils";
 
@@ -19,9 +19,9 @@ export class BaseApiCall {
 		}
 	}
 
-	async post<T>(url: string, data: any): Promise<AxiosResponse<T, any> | AxiosError> {
+	async post<T>(url: string, data: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T, any> | AxiosError> {
 		try {
-			return await this.instance.post(url, data);
+			return await this.instance.post(url, data, config);
 		} catch (e: AxiosError<any> | any) {
 			return e;
 		}

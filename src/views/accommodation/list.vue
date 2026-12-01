@@ -301,7 +301,7 @@
               <td>
                 {{ rowNumber(index) }}
               </td>
-              <td>
+              <td class="cell-ellipsis cell-name" :title="item.accomName || ''">
                 {{ item.accomName || '-' }}
               </td>
               <td>
@@ -336,7 +336,7 @@
               <td>
                 {{ getAccomTypeName(item.accomType) }}
               </td>
-              <td>
+              <td class="cell-ellipsis cell-addr" :title="item.accomAddr || ''">
                 {{ item.accomAddr || '-' }}
               </td>
               <td>
@@ -1242,11 +1242,25 @@ const appTypeClass = (appType: string | number) => {
   cursor: not-allowed;
 }
 
+/* 보유스킨 배지는 한 줄로 유지 (줄바꿈되면 행 높이가 들쭉날쭉해짐) */
 .platform-url-list {
   display: flex;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+}
+
+/* 긴 상호/주소가 다른 칸을 밀어내지 않도록 최대 폭 지정, 넘치면 말줄임 (마우스 오버 시 전체 표시) */
+.cell-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-name {
+  max-width: 240px;
+}
+.cell-addr {
+  max-width: 340px;
 }
 
 .platform-url {

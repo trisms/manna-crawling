@@ -139,19 +139,19 @@
       </div>
 
       <!-- 상단 -->
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="list-toolbar">
         <!-- 왼쪽 -->
-        <div class="d-flex align-items-center">
+        <div class="toolbar-left">
           <button
               type="button"
-              class="btn btn-danger btn-sm me-2"
+              class="btn btn-danger btn-sm toolbar-delete-btn"
               @click="deleteCode"
           >
             <i class="fa fa-cancel fa-fw me-1"></i>
             삭제
           </button>
 
-          <div class="fw-bold text-secondary">
+          <div class="fw-bold text-secondary toolbar-total">
             전체
             <span class="text-primary">
               {{ (store.items?.length ?? 0).toLocaleString() }}
@@ -161,7 +161,8 @@
         </div>
 
         <!-- 오른쪽 -->
-        <div class="d-flex align-items-center action-area">
+        <div class="action-area">
+          <div class="action-row">
           <!-- 상품정보만 등록 -->
           <div class="only-goods-box">
             <div class="form-check form-switch mb-0">
@@ -177,7 +178,7 @@
               </label>
             </div>
           </div>
-          <div class="segment-group me-2 ">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -193,7 +194,7 @@
 
           </div>
           <!-- 엑셀 그룹 -->
-          <div class="segment-group me-2">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -219,7 +220,7 @@
           </div>
 
           <!-- 상품 업로드 그룹 -->
-          <div class="segment-group me-2">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -248,6 +249,37 @@
             <i class="fa fa-list fa-fw me-1"></i>
             업로드 내역
           </button>
+
+          </div>
+
+          <!-- 온누리 가맹점 엑셀 업로드 그룹 -->
+          <div class="action-row">
+            <span class="action-row-label">
+              <i class="fa fa-ticket fa-fw me-1"></i>온누리상품권
+            </span>
+            <div class="segment-group">
+              <button
+                  type="button"
+                  class="segment-button"
+                  :disabled="onnuriStore.uploading"
+                  @click="openOnnuriUpload"
+              >
+                <i
+                    class="fa fa-fw me-1"
+                    :class="onnuriStore.uploading ? 'fa-spinner fa-spin' : 'fa-upload'"
+                ></i>
+                {{ onnuriStore.uploading ? `업로드중 ${onnuriStore.uploadProgress}%` : '온누리 가맹점 업로드' }}
+              </button>
+              <button
+                  type="button"
+                  class="segment-button"
+                  @click="openOnnuriHistory"
+              >
+                <i class="fa fa-list fa-fw me-1"></i>
+                온누리 업로드 내역
+              </button>
+            </div>
+          </div>
         </div>
 
         <input
@@ -256,6 +288,13 @@
             accept=".xlsx,.xls"
             style="display: none"
             @change="excelUpload"
+        />
+        <input
+            ref="onnuriFileInput"
+            type="file"
+            accept=".xlsx,.xls"
+            style="display: none"
+            @change="onnuriExcelUpload"
         />
       </div>
 
@@ -504,10 +543,15 @@
       :visible="modalVisible"
       @close="modalVisible = false"
   />
+
+  <OnnuriUploadHistoryList
+      :visible="onnuriModalVisible"
+      @close="onnuriModalVisible = false"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue3-toastify';
 import * as XLSX from 'xlsx';
@@ -520,11 +564,59 @@ import { useRestaurantStore } from '@/stores/restaurant/useRestaurantStore';
 import SelectLabel from '@/components/common/SelectLabel.vue';
 import Pagenation from '@/components/common/Pagenation.vue';
 import UploadHistoryList from '@/views/restaurant/components/uploadHistoryList.vue';
+import OnnuriUploadHistoryList from '@/views/restaurant/components/onnuriUploadHistoryList.vue';
+import { useOnnuriStore } from '@/stores/restaurant/useOnnuriStore';
 
 const store = useRestaurantStore();
+const onnuriStore = useOnnuriStore();
 const router = useRouter();
 
 const modalVisible = ref(false);
+
+/**
+ * 온누리 가맹점 엑셀 업로드 (파일을 바이너리로 그대로 전송)
+ */
+const onnuriModalVisible = ref(false);
+const onnuriFileInput = ref<HTMLInputElement | null>(null);
+
+const openOnnuriUpload = () => {
+  if (onnuriStore.uploading) return;
+  onnuriFileInput.value?.click();
+};
+
+const openOnnuriHistory = async () => {
+  onnuriModalVisible.value = true;
+  await onnuriStore.callUploadHistory(1);
+};
+
+const onnuriExcelUpload = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  // 같은 파일을 다시 선택해도 change 이벤트가 발생하도록 초기화
+  input.value = '';
+  if (!file || onnuriStore.uploading) return;
+
+  if (!/\.(xlsx|xls)$/i.test(file.name)) {
+    window.$emitter.emit('warning', '엑셀 파일(.xlsx, .xls)만 업로드할 수 있습니다.');
+    return;
+  }
+
+  const sizeMb = (file.size / 1024 / 1024).toFixed(1);
+  // confirm 팝업은 html로 렌더링되므로 파일명을 이스케이프
+  const safeName = file.name.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  window.$emitter.emit('confirm', {
+    message: `온누리 전체 가맹점 파일을 업로드하시겠습니까?<br/>${safeName} (${sizeMb}MB)`,
+    callback: async () => {
+      const job = await onnuriStore.uploadExcel(file);
+      if (!job) return;
+      window.$emitter.emit(
+          'success',
+          `업로드가 접수되었습니다. (작업번호 ${job.hisId}) 처리 상태는 업로드 내역에서 확인하세요.`,
+      );
+      await openOnnuriHistory();
+    },
+  });
+};
 
 const allChecked = ref(false);
 const checkedItems = ref<Array<string | number>>([]);
@@ -669,6 +761,24 @@ const search = async () => {
     searching.value = false;
   }
 };
+
+/**
+ * 화면 진입 시 최초 조회.
+ * 화면을 먼저 띄우고 목록/지역 API를 병렬로 호출하며, 목록 위에 검색 중 표시를 보여줍니다.
+ */
+onMounted(async () => {
+  searching.value = true;
+  try {
+    await Promise.all([
+      store.callListAPI(() => {}),
+      store.callRegionList(),
+    ]);
+  } catch (error) {
+    console.error('음식점 최초 조회 오류:', error);
+  } finally {
+    searching.value = false;
+  }
+});
 /**
  * =========================================================
  * Excel 업로드
@@ -1758,10 +1868,50 @@ const dbResultFont = (
 /* 오른쪽 액션 영역 */
 /* ============================= */
 
+/* 상단 툴바: 왼쪽(삭제/건수)은 줄바꿈 없이 고정, 오른쪽은 작업 줄 단위로 정렬 */
+.list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 35px;
+}
+
+.toolbar-delete-btn,
+.toolbar-total {
+  white-space: nowrap;
+}
+
 .action-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.action-row {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  gap: 0;
+  gap: 8px;
+}
+
+.action-row-label {
+  display: inline-flex;
+  align-items: center;
+  color: #667085;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* 상품정보만 등록 */
@@ -1770,7 +1920,6 @@ const dbResultFont = (
   display: flex;
   align-items: center;
   padding: 0 12px;
-  margin-right: 8px;
   border: 1px solid #d9dde3;
   border-radius: 8px;
   background: #fff;
@@ -1844,10 +1993,6 @@ const dbResultFont = (
 
 /* 모바일/좁은 화면 */
 @media (max-width: 1400px) {
-  .action-area {
-    row-gap: 8px;
-  }
-
   .segment-button {
     padding-left: 10px;
     padding-right: 10px;
