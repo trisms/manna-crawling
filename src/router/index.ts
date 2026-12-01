@@ -36,13 +36,8 @@ const router = createRouter({
 				},
 				{
 					path: '/restaurant/',
+					// 목록/지역 조회는 화면 진입 후 list.vue에서 병렬로 수행 (화면 전환이 API 응답을 기다리지 않도록)
 					component: () => import('@/views/restaurant/list.vue'),
-					beforeEnter: async (to, from, next) => {
-						const store = useRestaurantStore();
-						await store.callListAPI(() => {});
-						await store.callRegionList();
-						next();
-					},
 				},
 				{
 					name: 'RestaurantMenu',

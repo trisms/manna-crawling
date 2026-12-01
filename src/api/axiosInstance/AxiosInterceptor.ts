@@ -4,6 +4,19 @@ import type AxiosRequestConfigExtends from '@/types/api/AxiosRequestConfigExtend
 import { useAuthStore } from '@/stores/auth/useAuthStore';
 
 function convertIsoDates(obj: any) {
+	// File/Blob/FormData/ArrayBuffer 등 바이너리 본문은 변환 대상이 아님
+	// (File.lastModifiedDate는 읽기 전용 Date라 대입 시 TypeError로 요청이 전송되지 않음)
+	if (
+		!obj ||
+		typeof obj !== 'object' ||
+		obj instanceof Blob ||
+		obj instanceof FormData ||
+		obj instanceof ArrayBuffer ||
+		ArrayBuffer.isView(obj)
+	) {
+		return;
+	}
+
 	const isoRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.000Z$/;
 
 	for (const key in obj) {
