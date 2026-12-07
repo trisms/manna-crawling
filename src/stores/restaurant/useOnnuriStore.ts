@@ -29,6 +29,16 @@ export const ONNURI_IN_PROGRESS_STATUSES: string[] = ['READING', 'LOADING', 'MAT
 /** 히스토리 API 규칙: page는 1부터, size는 최소 10 */
 const HISTORY_MIN_SIZE = 10;
 
+const formatDateOnly = (value: Date | string | null): string | undefined => {
+	if (!value) return undefined;
+	const date = value instanceof Date ? value : new Date(value);
+	if (Number.isNaN(date.getTime())) return undefined;
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+};
+
 const errorMessage = (res: any, fallback: string) =>
 	res?.response?.data?.message || res?.data?.message || res?.message || fallback;
 
@@ -44,6 +54,12 @@ export const useOnnuriStore = defineStore('useOnnuriStore', {
 		historySize: HISTORY_MIN_SIZE, // 서버 최소 size = 10
 		historyLoading: false,
 		historyError: '',
+		historySearchParams: {
+			startDate: null as Date | null,
+			endDate: null as Date | null,
+			status: '',
+			fileName: '',
+		},
 	}),
 	actions: {
 		/**
@@ -99,7 +115,15 @@ export const useOnnuriStore = defineStore('useOnnuriStore', {
 			this.historyError = '';
 
 			try {
-				const res: any = await onnuriAPI.uploadHistory({ page: targetPage, size: requestedSize });
+				const fileName = this.historySearchParams.fileName.trim();
+				const res: any = await onnuriAPI.uploadHistory({
+					page: targetPage,
+					size: requestedSize,
+					startDate: formatDateOnly(this.historySearchParams.startDate),
+					endDate: formatDateOnly(this.historySearchParams.endDate),
+					status: this.historySearchParams.status || undefined,
+					fileName: fileName || undefined,
+				});
 				if (res instanceof Error || !res || res.data?.success === false) {
 					throw new Error(errorMessage(res, '온누리 업로드 내역 조회에 실패했습니다.'));
 				}

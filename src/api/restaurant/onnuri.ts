@@ -2,6 +2,15 @@ import type { AxiosProgressEvent } from 'axios';
 import { getApiCall } from '@/api/services';
 import { getV1 } from '@/utils/api/ApiPath';
 
+export interface OnnuriUploadHistoryParams {
+	page: number;
+	size: number;
+	startDate?: string;
+	endDate?: string;
+	status?: string;
+	fileName?: string;
+}
+
 export const onnuriAPI = {
 	/**
 	 * 온누리 전체 가맹점 엑셀 업로드.
@@ -18,8 +27,8 @@ export const onnuriAPI = {
 			onUploadProgress,
 		});
 	},
-	/** 온누리 업로드 히스토리 조회. page/size 모두 쿼리스트링 */
-	async uploadHistory(params: { page: number; size: number }) {
+	/** 온누리 업로드 히스토리 조회. 검색 조건을 포함해 모두 쿼리스트링으로 전달 */
+	async uploadHistory(params: OnnuriUploadHistoryParams) {
 		return await getApiCall().get(getV1('/onnuri/upload/history'), params);
 	},
 };

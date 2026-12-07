@@ -26,6 +26,11 @@ const router = createRouter({
 			component: () => import('@/layouts/MainLayout.vue'),
 			children: [
 				{
+					name: 'OnnuriUploadHistory',
+					path: '/onnuri/upload-history',
+					component: () => import('@/views/onnuri/uploadHistory.vue'),
+				},
+				{
 					path: '/locationpay/',
 					component: () => import('@/views/locaionpay/list.vue'),
 					beforeEnter: async (to, from, next) => {

@@ -252,34 +252,6 @@
 
           </div>
 
-          <!-- 온누리 가맹점 엑셀 업로드 그룹 -->
-          <div class="action-row">
-            <span class="action-row-label">
-              <i class="fa fa-ticket fa-fw me-1"></i>온누리상품권
-            </span>
-            <div class="segment-group">
-              <button
-                  type="button"
-                  class="segment-button"
-                  :disabled="onnuriStore.uploading"
-                  @click="openOnnuriUpload"
-              >
-                <i
-                    class="fa fa-fw me-1"
-                    :class="onnuriStore.uploading ? 'fa-spinner fa-spin' : 'fa-upload'"
-                ></i>
-                {{ onnuriStore.uploading ? `업로드중 ${onnuriStore.uploadProgress}%` : '온누리 가맹점 업로드' }}
-              </button>
-              <button
-                  type="button"
-                  class="segment-button"
-                  @click="openOnnuriHistory"
-              >
-                <i class="fa fa-list fa-fw me-1"></i>
-                온누리 업로드 내역
-              </button>
-            </div>
-          </div>
         </div>
 
         <input
@@ -288,13 +260,6 @@
             accept=".xlsx,.xls"
             style="display: none"
             @change="excelUpload"
-        />
-        <input
-            ref="onnuriFileInput"
-            type="file"
-            accept=".xlsx,.xls"
-            style="display: none"
-            @change="onnuriExcelUpload"
         />
       </div>
 
@@ -544,10 +509,6 @@
       @close="modalVisible = false"
   />
 
-  <OnnuriUploadHistoryList
-      :visible="onnuriModalVisible"
-      @close="onnuriModalVisible = false"
-  />
 </template>
 
 <script setup lang="ts">
@@ -564,59 +525,11 @@ import { useRestaurantStore } from '@/stores/restaurant/useRestaurantStore';
 import SelectLabel from '@/components/common/SelectLabel.vue';
 import Pagenation from '@/components/common/Pagenation.vue';
 import UploadHistoryList from '@/views/restaurant/components/uploadHistoryList.vue';
-import OnnuriUploadHistoryList from '@/views/restaurant/components/onnuriUploadHistoryList.vue';
-import { useOnnuriStore } from '@/stores/restaurant/useOnnuriStore';
 
 const store = useRestaurantStore();
-const onnuriStore = useOnnuriStore();
 const router = useRouter();
 
 const modalVisible = ref(false);
-
-/**
- * 온누리 가맹점 엑셀 업로드 (파일을 바이너리로 그대로 전송)
- */
-const onnuriModalVisible = ref(false);
-const onnuriFileInput = ref<HTMLInputElement | null>(null);
-
-const openOnnuriUpload = () => {
-  if (onnuriStore.uploading) return;
-  onnuriFileInput.value?.click();
-};
-
-const openOnnuriHistory = async () => {
-  onnuriModalVisible.value = true;
-  await onnuriStore.callUploadHistory(1);
-};
-
-const onnuriExcelUpload = (event: Event) => {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  // 같은 파일을 다시 선택해도 change 이벤트가 발생하도록 초기화
-  input.value = '';
-  if (!file || onnuriStore.uploading) return;
-
-  if (!/\.(xlsx|xls)$/i.test(file.name)) {
-    window.$emitter.emit('warning', '엑셀 파일(.xlsx, .xls)만 업로드할 수 있습니다.');
-    return;
-  }
-
-  const sizeMb = (file.size / 1024 / 1024).toFixed(1);
-  // confirm 팝업은 html로 렌더링되므로 파일명을 이스케이프
-  const safeName = file.name.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  window.$emitter.emit('confirm', {
-    message: `온누리 전체 가맹점 파일을 업로드하시겠습니까?<br/>${safeName} (${sizeMb}MB)`,
-    callback: async () => {
-      const job = await onnuriStore.uploadExcel(file);
-      if (!job) return;
-      window.$emitter.emit(
-          'success',
-          `업로드가 접수되었습니다. (작업번호 ${job.hisId}) 처리 상태는 업로드 내역에서 확인하세요.`,
-      );
-      await openOnnuriHistory();
-    },
-  });
-};
 
 const allChecked = ref(false);
 const checkedItems = ref<Array<string | number>>([]);

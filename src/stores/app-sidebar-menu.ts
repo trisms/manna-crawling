@@ -4,13 +4,19 @@ export const useAppSidebarMenuStore = defineStore({
   id: "appSidebarMenu",
   state: () => {
     return [{
-    	text: 'Navigation',
+		text: '온동네',
     	is_header: true
     },
     /*{ url: '/locationpay', icon: 'fa fa-money', title: '지역화폐'},*/
     { url: '/restaurant', icon: 'fa fa-utensils', title: '음식점',},
     { url: '/accommodation', icon: 'fa fa-hotel', title: '숙박업소'},
     { url: '/hairdressers', icon: 'fa fa-sitemap', title: '미용실'},
+	{
+		text: '온누리',
+		is_header: true
+	},
+	{ url: '/onnuri/upload-history', icon: 'fa fa-list', title: '업로드 내역' },
+
 		/*
 		{ url: '/menu', icon: 'fa fa-align-left', title: 'Menu Level',
 			children: [

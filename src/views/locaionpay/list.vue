@@ -4,7 +4,7 @@
       <!-- 검색 및 필터 영역 -->
       <div class="row gx-2 pb-30px">
         <!-- 날짜 -->
-        <div class="col-lg-3 d-lg-block d-none">
+        <div class="col-lg-2 d-lg-block d-none date-range-filter">
           <div class="d-flex align-items-center rounded-3 p-0">
             <VueDatePicker
                 v-model="store.searchParams.startDate"
@@ -69,10 +69,8 @@
           ]"
         />
 
-        <div class="col-lg-1" style="width: 40px"></div>
-
         <!-- 검색 -->
-        <div class="col-lg-3 d-flex justify-content-end" style="width: 30%">
+        <div class="col-lg-5 d-flex justify-content-end">
           <div class="input-group">
             <select
                 class="form-select"
@@ -116,19 +114,19 @@
       </div>
 
       <!-- 상단 -->
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="list-toolbar">
         <!-- 왼쪽 -->
-        <div class="d-flex align-items-center">
+        <div class="toolbar-left">
           <button
               type="button"
-              class="btn btn-danger btn-sm me-2"
+              class="btn btn-danger btn-sm toolbar-delete-btn"
               @click="deleteCode"
           >
             <i class="fa fa-cancel fa-fw me-1"></i>
             삭제
           </button>
 
-          <div class="fw-bold text-secondary">
+          <div class="fw-bold text-secondary toolbar-total">
             전체
             <span class="text-primary">
               {{ (store.items?.length ?? 0).toLocaleString() }}
@@ -154,7 +152,7 @@
               </label>
             </div>
           </div>
-          <div class="segment-group me-2 ">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -167,10 +165,9 @@
               ></i>
               {{ excelDownloading ? '생성중' : '조회내역 엑셀 다운로드' }}
             </button>
-
           </div>
           <!-- 엑셀 그룹 -->
-          <div class="segment-group me-2">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -184,7 +181,6 @@
               {{ excelUploading ? '등록중' : '가맹점 일괄등록' }}
             </button>
 
-
             <button
                 type="button"
                 class="segment-button"
@@ -196,7 +192,7 @@
           </div>
 
           <!-- 상품 업로드 그룹 -->
-          <div class="segment-group me-2">
+          <div class="segment-group">
             <button
                 type="button"
                 class="segment-button"
@@ -1641,10 +1637,33 @@ const dbResultFont = (
 /* 오른쪽 액션 영역 */
 /* ============================= */
 
+.list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 35px;
+}
+
+.toolbar-delete-btn,
+.toolbar-total {
+  white-space: nowrap;
+}
+
 .action-area {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  gap: 0;
+  gap: 8px;
+  min-width: 0;
 }
 
 /* 상품정보만 등록 */
@@ -1653,7 +1672,6 @@ const dbResultFont = (
   display: flex;
   align-items: center;
   padding: 0 12px;
-  margin-right: 8px;
   border: 1px solid #d9dde3;
   border-radius: 8px;
   background: #fff;
@@ -1727,10 +1745,6 @@ const dbResultFont = (
 
 /* 모바일/좁은 화면 */
 @media (max-width: 1400px) {
-  .action-area {
-    row-gap: 8px;
-  }
-
   .segment-button {
     padding-left: 10px;
     padding-right: 10px;
