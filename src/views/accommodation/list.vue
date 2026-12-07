@@ -2,143 +2,118 @@
 <template>
   <panel>
     <panel-body>
-      <!-- 음식점 목록과 동일한 검색/필터 레이아웃 -->
-      <div class="row gx-2 gy-2 pb-30px accom-search">
-        <div class="col-xl-3 col-lg-6 col-12 d-flex align-items-center gap-2">
-          <VueDatePicker
-              v-model="dateRange.startDate"
-              format="yyyy-MM-dd"
-              :auto-apply="true"
-              :enable-time-picker="false"
-              placeholder="DB생성기간 (시작일)"
-          />
-          <span class="text-muted">
-            ~
-          </span>
-          <VueDatePicker
-              v-model="dateRange.endDate"
-              format="yyyy-MM-dd"
-              :auto-apply="true"
-              :enable-time-picker="false"
-              placeholder="DB생성기간 (종료일)"
-          />
+      <!-- 검색 및 필터 영역 -->
+      <div class="row gx-2 pb-30px">
+        <div class="col-lg-2 d-lg-block d-none date-range-filter">
+          <div class="d-flex align-items-center rounded-3 p-0">
+            <VueDatePicker
+                v-model="dateRange.startDate"
+                format="yyyy-MM-dd"
+                :auto-apply="true"
+                :enable-time-picker="false"
+                placeholder="DB생성기간 (시작일)"
+            />
+            <span class="ms-1 me-1">~</span>
+            <VueDatePicker
+                v-model="dateRange.endDate"
+                format="yyyy-MM-dd"
+                :auto-apply="true"
+                :enable-time-picker="false"
+                placeholder="DB생성기간 (종료일)"
+            />
+          </div>
         </div>
-        <div class="col-xl-1 col-lg-3 col-md-6">
-          <select class="form-select" v-model="store.searchParams.sidoCode">
-            <option value="">
-              시/도
-            </option>
-            <option v-for="item in store.sidoList" :key="item.sidoCode" :value="item.sidoCode">
-              {{ item.addrName }}
-            </option>
-          </select>
-        </div>
-        <div class="col-xl-2 col-lg-3 col-md-6">
-          <select
-              class="form-select"
-              v-model="store.searchParams.sigunCode"
-              :disabled="!store.searchParams.sidoCode"
-          >
-            <option value="">
-              시/군/구
-            </option>
-            <option v-for="item in filteredSigunList" :key="item.sigunCode" :value="item.sigunCode">
-              {{ item.addrName }}
-            </option>
-          </select>
-        </div>
-        <div class="col-xl-1 col-lg-3 col-md-4">
-          <select class="form-select" v-model="store.searchParams.appType">
-            <option value="">
-              플랫폼 타입
-            </option>
-            <option value="1">
-              여기어때
-            </option>
-            <option value="2">
-              야놀자
-            </option>
-          </select>
-        </div>
-        <div class="col-xl-1 col-lg-3 col-md-4">
-          <select class="form-select" v-model="store.searchParams.accomType">
-            <option value="">
-              숙소유형
-            </option>
-            <option value="1">
-              모텔
-            </option>
-            <option value="2">
-              호텔/리조트
-            </option>
-            <option value="3">
-              펜션
-            </option>
-            <option value="4">
-              홈 &amp; 빌라
-            </option>
-            <option value="5">
-              캠핑
-            </option>
-            <option value="6">
-              게하/한옥
-            </option>
-            <option value="7">
-              레지던스
-            </option>
-          </select>
-        </div>
-        <div class="col-xl-1 col-lg-3 col-md-4">
-          <select class="form-select" v-model="store.searchParams.dataStatus">
-            <option value="">
-              DB등록여부
-            </option>
-            <option value="1">
-              미등록
-            </option>
-            <option value="2">
-              등록완료
-            </option>
-            <option value="3">
-              진행중
-            </option>
-            <option value="4">
-              등록실패
-            </option>
-          </select>
-        </div>
-        <div class="col-xl-3 col-lg-6 col-12 d-flex align-items-stretch">
+
+        <SelectLabel
+            v-model="store.searchParams.sidoCode"
+            size="col-lg-1"
+            icon="far fa-lg fa-map"
+            :options="sidoOptions"
+        />
+
+        <SelectLabel
+            v-model="store.searchParams.sigunCode"
+            size="col-lg-2"
+            icon="far fa-lg fa-map"
+            :options="sigunOptions"
+            :disabled="!store.searchParams.sidoCode"
+        />
+
+        <SelectLabel
+            v-model="store.searchParams.appType"
+            size="col-lg-1"
+            icon="fas fa-lg fa-fw fa-mobile-screen-button"
+            :options="[
+              { label: '플랫폼 타입', value: '' },
+              { label: '여기어때', value: '1' },
+              { label: '야놀자', value: '2' },
+            ]"
+        />
+
+        <SelectLabel
+            v-model="store.searchParams.accomType"
+            size="col-lg-1"
+            icon="fas fa-lg fa-fw fa-bed"
+            :options="[
+              { label: '숙소유형', value: '' },
+              { label: '모텔', value: '1' },
+              { label: '호텔/리조트', value: '2' },
+              { label: '펜션', value: '3' },
+              { label: '홈 & 빌라', value: '4' },
+              { label: '캠핑', value: '5' },
+              { label: '게하/한옥', value: '6' },
+              { label: '레지던스', value: '7' },
+            ]"
+        />
+
+        <SelectLabel
+            v-model="store.searchParams.dataStatus"
+            size="col-lg-1"
+            icon="fas fa-lg fa-fw fa-database"
+            :options="[
+              { label: 'DB등록여부', value: '' },
+              { label: '미등록', value: '1' },
+              { label: '등록완료', value: '2' },
+              { label: '진행중', value: '3' },
+              { label: '등록실패', value: '4' },
+            ]"
+        />
+
+        <div class="col-lg-4 d-flex justify-content-end">
           <div class="input-group">
-            <select class="form-select" v-model="store.searchParams.searchType">
-              <option value="">
-                전체
-              </option>
-              <option value="bizName">
-                사업자상호
-              </option>
-              <option value="bizNum">
-                사업자번호
-              </option>
-              <option value="accomName">
-                등록상호
-              </option>
-              <option value="accomCode">
-                숙소코드
-              </option>
+            <select
+                class="form-select"
+                v-model="store.searchParams.searchType"
+            >
+              <option value="">전체</option>
+              <option value="bizName">사업자상호</option>
+              <option value="bizNum">사업자번호</option>
+              <option value="accomName">등록상호</option>
+              <option value="accomCode">숙소코드</option>
             </select>
-            <div class="btn btn-white d-flex align-items-center p-0" style="flex: 3; min-width: 0;">
-              <i class="fa fa-search ms-2 me-2 text-muted">
-              </i>
+
+            <div class="btn btn-white d-flex align-items-center w-75 p-0">
+              <i class="fa-lg fa-fw fa fa-search ms-2 me-2 text-opacity-50"></i>
+
               <div class="input-group">
                 <input
-                    class="form-control bg-light border-0"
                     v-model="store.searchParams.keyword"
+                    type="text"
+                    class="form-control bg-light border-0"
                     placeholder="검색어를 입력해주세요."
-                    @keyup.enter="search"
+                    @keypress.enter="search"
                 />
-                <button type="button" class="btn btn-sm btn-white border-0" :disabled="loading" @click="search">
-                  <i class="fa fa-fw" :class="loading ? 'fa-spinner fa-spin' : 'fa-search'">
-                  </i>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-white border-0"
+                    :disabled="loading"
+                    @click="search"
+                >
+                  <i
+                      class="fa fa-fw ms-n1"
+                      :class="loading ? 'fa-spinner fa-spin' : 'fa-search'"
+                  ></i>
                   {{ loading ? '검색중' : '검색' }}
                 </button>
               </div>
@@ -146,14 +121,18 @@
           </div>
         </div>
       </div>
-      <div class="accom-toolbar">
-        <div class="accom-toolbar-left">
-          <button type="button" class="btn btn-danger btn-sm" @click="deleteCode">
-            <i class="fa fa-cancel fa-fw me-1">
-            </i>
+      <div class="list-toolbar">
+        <div class="toolbar-left">
+          <button
+              type="button"
+              class="btn btn-danger btn-sm toolbar-delete-btn"
+              @click="deleteCode"
+          >
+            <i class="fa fa-cancel fa-fw me-1"></i>
             삭제
           </button>
-          <div class="fw-bold text-secondary">
+
+          <div class="fw-bold text-secondary toolbar-total">
             전체
             <span class="text-primary">
               {{ Number(store.totalSize || 0).toLocaleString() }}
@@ -161,46 +140,67 @@
             건
           </div>
         </div>
-        <div class="accom-toolbar-right">
-          <div class="segment-group">
-            <button type="button" class="segment-button" :disabled="excelDownloading" @click="excelDownload">
-              <i class="fa fa-fw me-1" :class="excelDownloading ? 'fa-spinner fa-spin' : 'fa-file-excel'">
-              </i>
-              {{ excelDownloading ? '생성중' : '조회내역 엑셀 다운로드' }}
-            </button>
+
+        <div class="action-area">
+          <div class="action-row">
+            <div class="segment-group">
+              <button
+                  type="button"
+                  class="segment-button"
+                  :disabled="excelDownloading"
+                  @click="excelDownload"
+              >
+                <i class="fa fa-fw me-1" :class="excelDownloading ? 'fa-spinner fa-spin' : 'fa-file-excel'">
+                </i>
+                {{ excelDownloading ? '생성중' : '조회내역 엑셀 다운로드' }}
+              </button>
+            </div>
+
+            <div class="segment-group">
+              <button
+                  type="button"
+                  class="segment-button"
+                  :disabled="excelUploading"
+                  @click="openExcelUpload"
+              >
+                <i class="fa fa-fw me-1" :class="excelUploading ? 'fa-spinner fa-spin' : 'fa-upload'">
+                </i>
+                {{ excelUploading ? '등록중' : '숙박 데이터 업로드' }}
+              </button>
+
+              <button
+                  type="button"
+                  class="segment-button"
+                  @click="excelTemplateDownload"
+              >
+                <i class="fa fa-file-arrow-down fa-fw me-1">
+                </i>
+                양식 다운로드
+              </button>
+            </div>
+
+            <div class="segment-group">
+              <button
+                  type="button"
+                  class="segment-button"
+                  :disabled="selectedUploadRunning"
+                  @click="goodsUpload(1)"
+              >
+                <i class="fa fa-rotate fa-fw me-1"></i>
+                기존데이터삭제후 신규업로드
+              </button>
+              <button
+                  type="button"
+                  class="segment-button"
+                  :disabled="selectedUploadRunning"
+                  @click="goodsUpload(2)"
+              >
+                <i class="fa fa-plus fa-fw me-1"></i>
+                기존데이터유지후 추가
+              </button>
+            </div>
           </div>
-          <div class="segment-group">
-            <button type="button" class="segment-button" :disabled="excelUploading" @click="openExcelUpload">
-              <i class="fa fa-fw me-1" :class="excelUploading ? 'fa-spinner fa-spin' : 'fa-upload'">
-              </i>
-              {{ excelUploading ? '등록중' : '숙박 데이터 업로드' }}
-            </button>
-            <button type="button" class="segment-button" @click="excelTemplateDownload">
-              <i class="fa fa-file-arrow-down fa-fw me-1">
-              </i>
-              양식 다운로드
-            </button>
-          </div>
-          <div class="segment-group">
-            <button
-                type="button"
-                class="segment-button"
-                :disabled="selectedUploadRunning"
-                @click="goodsUpload(1)"
-            >
-              <i class="fa fa-rotate fa-fw me-1"></i>
-              기존데이터삭제후 신규업로드
-            </button>
-            <button
-                type="button"
-                class="segment-button"
-                :disabled="selectedUploadRunning"
-                @click="goodsUpload(2)"
-            >
-              <i class="fa fa-plus fa-fw me-1"></i>
-              기존데이터유지후 추가
-            </button>
-          </div>
+
           <input
               ref="excelFileInput"
               type="file"
@@ -212,24 +212,28 @@
       </div>
       <hr />
       <div class="card border-0 accommodation-list-card" :aria-busy="loading">
-        <div v-if="loading" class="list-progress-track" role="progressbar" aria-label="숙박업소 목록 조회 중">
+        <div
+            v-if="loading"
+            class="list-progress-track"
+            role="progressbar"
+            aria-label="숙박업소 목록 조회 중"
+            aria-valuetext="검색 중"
+        >
           <div class="list-progress-indicator">
           </div>
         </div>
-        <div v-if="loading" class="list-loading-overlay" aria-live="polite">
+        <div v-if="loading" class="list-loading-overlay" role="status" aria-live="polite">
           <div class="list-loading-content">
-            <i class="fa fa-spinner fa-spin list-loading-spinner">
-            </i>
-            <strong>
-              조회 중입니다
-            </strong>
-            <span>
-              숙박업소 목록을 불러오고 있습니다.
-            </span>
+            <span class="spinner-border text-primary" aria-hidden="true"></span>
+            <strong>조회 중입니다</strong>
+            <span class="text-muted">숙박업소 목록을 불러오고 있습니다.</span>
           </div>
         </div>
         <div class="table-responsive mb-3">
-          <table class="table table-hover table-panel text-nowrap align-middle mb-0" style="min-width: 1480px">
+          <table
+              class="table table-hover table-panel text-nowrap align-middle mb-0"
+              style="width: 1400px; min-width: 1400px; max-width: 1400px"
+          >
             <thead>
             <tr>
               <th class="w-10px">
@@ -395,6 +399,7 @@ import { useRouter } from 'vue-router';
 import { useAccommodationStore } from '@/stores/accommodation/useAccommodationStore';
 import * as XLSX from 'xlsx';
 import Pagenation from '@/components/common/Pagenation.vue';
+import SelectLabel from '@/components/common/SelectLabel.vue';
 const router = useRouter();
 const store = useAccommodationStore();
 const loading = ref(false);
@@ -592,6 +597,18 @@ const filteredSigunList = computed(() => {
       String(item.sigunCode).startsWith(String(sido))
   );
 });
+const sidoOptions = computed(() =>
+    store.sidoList.map((item: any) => ({
+      label: item.addrName,
+      value: String(item.sidoCode ?? ''),
+    }))
+);
+const sigunOptions = computed(() =>
+    filteredSigunList.value.map((item: any) => ({
+      label: item.addrName,
+      value: String(item.sigunCode ?? ''),
+    }))
+);
 
 const excelDownloading = ref(false);
 
@@ -1114,7 +1131,11 @@ const appTypeClass = (appType: string | number) => {
 /* 숙박업소 목록 조회 프로그레스 및 로딩 오버레이 */
 .accommodation-list-card {
   position: relative;
-  min-height: 180px;
+  min-height: 230px;
+}
+
+.accommodation-list-card tbody tr {
+  height: 50px;
 }
 
 .list-progress-track {
@@ -1124,57 +1145,53 @@ const appTypeClass = (appType: string | number) => {
   right: 0;
   height: 4px;
   overflow: hidden;
-  background: rgba(52, 143, 226, 0.13);
-  z-index: 11;
+  background: rgba(52, 143, 226, 0.14);
+  z-index: 12;
 }
 
 .list-progress-indicator {
-  width: 38%;
+  position: absolute;
+  width: 35%;
   height: 100%;
   background: #348fe2;
-  border-radius: 999px;
-  animation: accommodation-progress 1.35s ease-in-out infinite;
+  border-radius: 4px;
+  animation: accommodation-progress 1.25s ease-in-out infinite;
 }
 
 @keyframes accommodation-progress {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(290%);
-  }
+  from { left: -35%; }
+  to { left: 100%; }
 }
 
 .list-loading-overlay {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 11;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(1px);
+  min-height: 200px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(2px);
 }
 
 .list-loading-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  color: #344054;
+  gap: 10px;
+  padding: 22px;
   font-size: 14px;
+  text-align: center;
 }
 
-.list-loading-spinner {
-  color: #348fe2;
-  font-size: 30px;
-  margin-bottom: 3px;
-}
-
-.list-loading-content span {
-  color: #667085;
+.list-loading-content .text-muted {
   font-size: 12px;
+}
+
+.list-loading-content .spinner-border {
+  width: 2rem;
+  height: 2rem;
 }
 
 :global(html.dark-mode) .list-loading-overlay {
@@ -1185,24 +1202,46 @@ const appTypeClass = (appType: string | number) => {
   color: #e5e7eb;
 }
 
-/* 음식점 목록과 동일한 상단 액션 그룹 */
-.accom-toolbar {
+@media (prefers-reduced-motion: reduce) {
+  .list-progress-indicator {
+    animation-duration: 3s;
+  }
+}
+
+.list-toolbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.accom-toolbar-left, .accom-toolbar-right {
+.toolbar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 35px;
 }
 
-.accom-toolbar-right {
+.toolbar-delete-btn,
+.toolbar-total {
+  white-space: nowrap;
+}
+
+.action-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .segment-group {
@@ -1217,16 +1256,26 @@ const appTypeClass = (appType: string | number) => {
 .segment-button {
   height: 33px;
   padding: 0 13px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   border: 0;
   border-right: 1px solid #d0d5dd;
+
   background: #f1f3f6;
+
   color: #292d32;
+
   font-size: 12px;
   font-weight: 600;
+
   white-space: nowrap;
+
+  transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 }
 
 .segment-button:last-child {
@@ -1237,8 +1286,12 @@ const appTypeClass = (appType: string | number) => {
   background: #e0e4ea;
 }
 
+.segment-button:active:not(:disabled) {
+  background: #cdd3dc;
+}
+
 .segment-button:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -1311,12 +1364,10 @@ const appTypeClass = (appType: string | number) => {
   border-color: #505863;
 }
 
-@media(max-width:767px) {
-  .accom-toolbar-right {
-    justify-content: flex-start;
-  }
-  .accom-toolbar {
-    align-items: flex-start;
+@media (max-width: 1400px) {
+  .segment-button {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 }
 </style>
