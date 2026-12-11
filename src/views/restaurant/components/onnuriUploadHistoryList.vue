@@ -26,11 +26,14 @@
           <th class="text-end">파일 크기</th>
           <th>업로드 관리자</th>
           <th class="text-center">상태</th>
-          <th class="text-end" title="엑셀 데이터 적재 건수">적재 건수</th>
-          <th class="text-end" title="온누리 정보변경 건수">온누리 정보변경 건수</th>
-          <th class="text-end" title="신규매칭 건수">신규매칭 건수</th>
-          <th class="text-end" title="기존매칭 건수">기존매칭 건수</th>
-          <th class="text-end" title="비매칭 건수">비매칭</th>
+          <th
+              v-for="col in COUNT_COLUMNS"
+              :key="col.key"
+              class="text-end count-head"
+              :title="col.title"
+          >
+            <span class="count-dot" :class="col.tone" aria-hidden="true"></span>{{ col.label }}
+          </th>
 <!--          <th class="text-end" title="이번에 새로 매칭된 가맹점 수">신규 매칭</th>
           <th>빈 값 처리 컬럼</th>-->
           <th>실패 사유</th>
@@ -60,11 +63,20 @@
               {{ statusInfo(item.status).label }}
             </span>
           </td>
-          <td class="text-end">{{ summaryCount(item, 'savedCnt') }}</td>
-          <td class="text-end">{{ summaryCount(item, 'updatedCnt') }}</td>
-          <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
-          <td class="text-end">{{ summaryCount(item, 'existingMatchedCnt') }}</td>
-          <td class="text-end">{{ unmatchedCount(item) }}</td>
+          <td
+              v-for="col in COUNT_COLUMNS"
+              :key="col.key"
+              class="text-end count-cell"
+          >
+            <template v-if="countValue(item, col.key) !== null">
+              <span
+                  class="count-value"
+                  :class="countValue(item, col.key) === 0 ? 'is-zero' : col.tone"
+              >{{ countValue(item, col.key)!.toLocaleString() }}</span>
+              <span class="count-unit">건</span>
+            </template>
+            <span v-else class="text-muted">-</span>
+          </td>
 <!--          <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
           <td class="ellipsis-cell" :title="missingHeadersText(item)">
             {{ missingHeadersText(item) || '-' }}
@@ -139,21 +151,24 @@ const statusInfo = (status: string) =>
 
 const isStatus = (item: OnnuriUploadHistory, status: string) =>
     String(item.status ?? '').toUpperCase() === status;
-const summaryCount = (item: OnnuriUploadHistory, key: 'savedCnt' | 'updatedCnt' | 'newMatchedCnt') => {
-  const value = isStatus(item, 'DONE') ? item.summary?.[key] : null;
-  return value === null || value === undefined ? '-' : `${Number(value).toLocaleString()}건`;
-};
+type CountKey = 'savedCnt' | 'newMatchedCnt' | 'updatedCnt' | 'existingMatchedCnt' | 'unmatchedCnt';
+const COUNT_COLUMNS: { key: CountKey; label: string; title: string; tone: string }[] = [
+  { key: 'savedCnt', label: '적재 건수', title: '엑셀 데이터 적재 건수', tone: 'tone-saved' },
+  { key: 'newMatchedCnt', label: '신규매칭', title: '신규매칭 건수', tone: 'tone-new' },
+  { key: 'updatedCnt', label: '정보변경', title: '정보변경 건수', tone: 'tone-updated' },
+  { key: 'existingMatchedCnt', label: '기존매칭', title: '기존매칭 건수', tone: 'tone-existing' },
+  { key: 'unmatchedCnt', label: '비매칭', title: '비매칭 건수 (적재 - 신규매칭 - 정보변경 - 기존매칭)', tone: 'tone-unmatched' },
+];
 
-const unmatchedCount = (item: OnnuriUploadHistory) => {
-  if (!isStatus(item, 'DONE') || !item.summary) return '-';
-
-  const savedCnt = Number(item.summary.savedCnt ?? 0);
-  const updatedCnt = Number(item.summary.updatedCnt ?? 0);
-  const newMatchedCnt = Number(item.summary.newMatchedCnt ?? 0);
-  const existingMatchedCnt = Number(item.summary.existingMatchedCnt ?? 0);
-  const count = savedCnt - (updatedCnt + newMatchedCnt + existingMatchedCnt);
-
-  return `${count.toLocaleString()}건`;
+const countValue = (item: OnnuriUploadHistory, key: CountKey): number | null => {
+  if (!isStatus(item, 'DONE') || !item.summary) return null;
+  const n = (v: unknown) => Number(v ?? 0);
+  if (key === 'unmatchedCnt') {
+    const { savedCnt, updatedCnt, newMatchedCnt, existingMatchedCnt } = item.summary;
+    return n(savedCnt) - (n(updatedCnt) + n(newMatchedCnt) + n(existingMatchedCnt));
+  }
+  const value = item.summary[key];
+  return value === null || value === undefined ? null : Number(value);
 };
 const missingHeadersText = (item: OnnuriUploadHistory) => item.missingHeaders?.join(', ') ?? '';
 const failureReason = (item: OnnuriUploadHistory) => isStatus(item, 'FAILED') ? (item.error ?? '') : '';
@@ -176,9 +191,8 @@ const formatDateTime = (value?: string | null) =>
   max-width: 100%;
 }
 .history-table {
-  width: 1400px;
+  width: 100%;
   min-width: 1400px;
-  max-width: 1400px;
 }
 .history-table th,
 .history-table td { vertical-align: middle; }
@@ -264,4 +278,31 @@ const formatDateTime = (value?: string | null) =>
   text-align: center;
 }
 .history-loading-content .text-muted { font-size: 12px; }
+.count-head { white-space: nowrap; }
+.count-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: currentColor;
+}
+.count-cell { font-variant-numeric: tabular-nums; }
+.count-value {
+  font-size: 14px;
+  font-weight: 700;
+}
+.count-unit {
+  margin-left: 3px;
+  color: #8a94a6;
+  font-size: 12px;
+}
+.count-value.is-zero { color: #b5bcc8; font-weight: 500; }
+.tone-saved { color: #2d353c; }
+.tone-new { color: #1f6fd1; }
+.tone-updated { color: #c27803; }
+.tone-existing { color: #21834a; }
+.tone-unmatched { color: #d63c35; }
+.count-dot.tone-saved { color: #6c757d; }
 </style>
