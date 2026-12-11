@@ -17,6 +17,7 @@ export interface OnnuriUploadHistory {
 		savedCnt: number; // 엑셀 데이터 적재 건수
 		updatedCnt: number; // 이미 매칭돼 있던 가맹점 중 온누리 정보 갱신 건수
 		newMatchedCnt: number; // 이번에 새로 매칭된 가맹점 수
+		existingMatchedCnt: number; // 기존매칭건수
 	} | null;
 	error: string | null; // 실패 사유 (FAILED 일 때)
 	startedAt: string; // 시작 시각 (YYYY-MM-DD HH:MM:SS)

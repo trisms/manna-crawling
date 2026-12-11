@@ -30,6 +30,7 @@
           <th class="text-end" title="온누리 정보변경 건수">온누리 정보변경 건수</th>
           <th class="text-end" title="신규매칭 건수">신규매칭 건수</th>
           <th class="text-end" title="기존매칭 건수">기존매칭 건수</th>
+          <th class="text-end" title="비매칭 건수">비매칭</th>
 <!--          <th class="text-end" title="이번에 새로 매칭된 가맹점 수">신규 매칭</th>
           <th>빈 값 처리 컬럼</th>-->
           <th>실패 사유</th>
@@ -63,6 +64,7 @@
           <td class="text-end">{{ summaryCount(item, 'updatedCnt') }}</td>
           <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
           <td class="text-end">{{ summaryCount(item, 'existingMatchedCnt') }}</td>
+          <td class="text-end">{{ unmatchedCount(item) }}</td>
 <!--          <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
           <td class="ellipsis-cell" :title="missingHeadersText(item)">
             {{ missingHeadersText(item) || '-' }}
@@ -140,6 +142,18 @@ const isStatus = (item: OnnuriUploadHistory, status: string) =>
 const summaryCount = (item: OnnuriUploadHistory, key: 'savedCnt' | 'updatedCnt' | 'newMatchedCnt') => {
   const value = isStatus(item, 'DONE') ? item.summary?.[key] : null;
   return value === null || value === undefined ? '-' : `${Number(value).toLocaleString()}건`;
+};
+
+const unmatchedCount = (item: OnnuriUploadHistory) => {
+  if (!isStatus(item, 'DONE') || !item.summary) return '-';
+
+  const savedCnt = Number(item.summary.savedCnt ?? 0);
+  const updatedCnt = Number(item.summary.updatedCnt ?? 0);
+  const newMatchedCnt = Number(item.summary.newMatchedCnt ?? 0);
+  const existingMatchedCnt = Number(item.summary.existingMatchedCnt ?? 0);
+  const count = savedCnt - (updatedCnt + newMatchedCnt + existingMatchedCnt);
+
+  return `${count.toLocaleString()}건`;
 };
 const missingHeadersText = (item: OnnuriUploadHistory) => item.missingHeaders?.join(', ') ?? '';
 const failureReason = (item: OnnuriUploadHistory) => isStatus(item, 'FAILED') ? (item.error ?? '') : '';
