@@ -27,7 +27,9 @@
           <th>업로드 관리자</th>
           <th class="text-center">상태</th>
           <th class="text-end" title="엑셀 데이터 적재 건수">적재 건수</th>
-          <th class="text-end" title="기존 가맹점의 온누리 정보 갱신 건수">정보 갱신</th>
+          <th class="text-end" title="온누리 정보변경 건수">온누리 정보변경 건수</th>
+          <th class="text-end" title="신규매칭 건수">신규매칭 건수</th>
+          <th class="text-end" title="기존매칭 건수">기존매칭 건수</th>
 <!--          <th class="text-end" title="이번에 새로 매칭된 가맹점 수">신규 매칭</th>
           <th>빈 값 처리 컬럼</th>-->
           <th>실패 사유</th>
@@ -59,6 +61,8 @@
           </td>
           <td class="text-end">{{ summaryCount(item, 'savedCnt') }}</td>
           <td class="text-end">{{ summaryCount(item, 'updatedCnt') }}</td>
+          <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
+          <td class="text-end">{{ summaryCount(item, 'existingMatchedCnt') }}</td>
 <!--          <td class="text-end">{{ summaryCount(item, 'newMatchedCnt') }}</td>
           <td class="ellipsis-cell" :title="missingHeadersText(item)">
             {{ missingHeadersText(item) || '-' }}
